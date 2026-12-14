@@ -13,6 +13,7 @@ import sys
 import uuid
 import re
 import subprocess
+import threading
 import traceback
 from dateutil import tz, parser
 from datetime import datetime
@@ -1716,9 +1717,34 @@ def taptap_init() -> None:
         # Set stdout as non blocking
         logger.info("TapTap process started")
         os.set_blocking(taptap.stdout.fileno(), False)
+        # Drain stderr continuously, otherwise the pipe fills up and taptap blocks
+        if taptap.stderr:
+            threading.Thread(
+                target=taptap_stderr_reader,
+                args=(taptap.stderr,),
+                name="taptap-stderr",
+                daemon=True,
+            ).start()
     else:
         logger.error("TapTap process can't be started!")
         raise AppError("TapTap process can't be started!")
+
+
+def taptap_stderr_reader(stream) -> None:
+    # Forward taptap stderr lines to the logger until the process exits
+    try:
+        for raw in iter(stream.readline, b""):
+            line = raw.decode("utf-8", errors="replace").rstrip()
+            if not line:
+                continue
+            if " ERROR " in line:
+                logger.error(f"taptap: {line}")
+            elif " WARN " in line:
+                logger.warning(f"taptap: {line}")
+            else:
+                logger.debug(f"taptap: {line}")
+    except Exception as error:
+        logger.warning(f"TapTap stderr reader stopped: {error}")
 
 
 @log_args
