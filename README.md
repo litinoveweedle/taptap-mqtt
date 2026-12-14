@@ -24,7 +24,7 @@ If you are looking for seamlessly integrated solution for HomeAssistant please c
 | voltage_out | measurement | voltage | V | as reported by Tigo node |
 | current_in | measurement | current | A | as reported by Tigo node |
 | current_out | measurement | current | A | current out is calculated as `( voltage_in * current_in ) / voltage_out`, disregarding any power loss |
-| power | measurement | power | W | power for given Tigo node calculated as `current_in * current_out` |
+| power | measurement | power | W | power for given Tigo node calculated as `voltage_in * current_in` |
 | temperature | measurement | temperature | °C | as reported by Tigo node |
 | duty_cycle | measurement | power_factor | % | as reported by Tigo node , it is technically not technically correct to report as power factor... |
 | rssi | measurement | signal_strength | dB | RSSI as reported by Tigo Gateway for Tigo node |
