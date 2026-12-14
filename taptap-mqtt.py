@@ -1021,10 +1021,12 @@ def taptap_power_event(data: dict, now: float) -> bool:
                 return False
             else:
                 # Calculate power and current_out
-                data["current_out"] = data.pop("current")
-                data["power"] = data["voltage_out"] * data["current_out"]
-                data["current_in"] = (
-                    data["power"] / data["voltage_in"] if data["voltage_in"] else 0.0
+                # TS4 reports module (input side) current, so power must be
+                # computed from voltage_in; output current follows from it
+                data["current_in"] = data.pop("current")
+                data["power"] = data["voltage_in"] * data["current_in"]
+                data["current_out"] = (
+                    data["power"] / data["voltage_out"] if data["voltage_out"] else 0.0
                 )
                 if not taptap_enumerate_node(data["gateway_id"], data["node_id"]):
                     # get node name and serial and enumerate if necessary
